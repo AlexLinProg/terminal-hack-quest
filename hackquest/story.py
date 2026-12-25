@@ -11,6 +11,21 @@ class StoryError(Exception):
 class Choice:
     text: str
     goto: str
+    requires: list[str] = field(default_factory=list)
+    gives: list[str] = field(default_factory=list)
+    takes: list[str] = field(default_factory=list)
+    sets: list[str] = field(default_factory=list)
+    if_flags: list[str] = field(default_factory=list)
+    if_not: list[str] = field(default_factory=list)
+
+
+def as_list(value):
+    # "keycard" and [keycard] mean the same thing in yaml
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value]
+    return list(value)
 
 
 @dataclass
@@ -29,7 +44,16 @@ class Story:
 
 
 def parse_choice(raw):
-    return Choice(text=raw["text"], goto=raw["goto"])
+    return Choice(
+        text=raw["text"],
+        goto=raw["goto"],
+        requires=as_list(raw.get("requires")),
+        gives=as_list(raw.get("gives")),
+        takes=as_list(raw.get("takes")),
+        sets=as_list(raw.get("set")),
+        if_flags=as_list(raw.get("if")),
+        if_not=as_list(raw.get("if_not")),
+    )
 
 
 def parse_scene(scene_id, raw):
