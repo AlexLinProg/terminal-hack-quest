@@ -1,0 +1,26 @@
+# tiny story to check that the engine works
+title: Test Room
+start: room
+
+scenes:
+  room:
+    text: |
+      You are in a small server room. Fans are loud.
+      There is a door and an old terminal.
+    choices:
+      - text: Look at the terminal
+        goto: terminal
+      - text: Leave through the door
+        goto: outside
+
+  terminal:
+    text: |
+      The screen says: "LOGIN:". You don't know the password yet.
+    choices:
+      - text: Step back
+        goto: room
+
+  outside:
+    text: |
+      Cold air. You are out. That's it for now.
+    end: true
