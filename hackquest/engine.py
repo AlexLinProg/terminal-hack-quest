@@ -11,13 +11,34 @@ class Game:
     def scene(self):
         return self.story.scenes[self.state.scene]
 
-    def show(self, scene):
+    def available(self, choice):
+        s = self.state
+        return (
+            all(s.has(item) for item in choice.requires)
+            and all(flag in s.flags for flag in choice.if_flags)
+            and not any(flag in s.flags for flag in choice.if_not)
+        )
+
+    def choices(self, scene):
+        return [c for c in scene.choices if self.available(c)]
+
+    def apply(self, choice):
+        for item in choice.takes:
+            self.state.take(item)
+        for item in choice.gives:
+            if not self.state.has(item):
+                self.state.give(item)
+                self.write(f"[+] {item}")
+        self.state.flags.update(choice.sets)
+        self.state.scene = choice.goto
+
+    def show(self, scene, choices):
         self.write("")
         self.write(scene.text)
         if scene.end:
             return
         self.write("")
-        for i, choice in enumerate(scene.choices, 1):
+        for i, choice in enumerate(choices, 1):
             self.write(f"  {i}. {choice.text}")
 
     def ask(self, count):
@@ -29,11 +50,11 @@ class Game:
 
     def step(self):
         scene = self.scene()
-        self.show(scene)
-        if scene.end or not scene.choices:
+        choices = self.choices(scene)
+        self.show(scene, choices)
+        if scene.end or not choices:
             return False
-        choice = scene.choices[self.ask(len(scene.choices))]
-        self.state.scene = choice.goto
+        self.apply(choices[self.ask(len(choices))])
         return True
 
     def run(self):
