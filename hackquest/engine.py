@@ -1,12 +1,15 @@
+from .state import State
+
+
 class Game:
     def __init__(self, story, read=input, write=print):
         self.story = story
         self.read = read
         self.write = write
-        self.current = story.start
+        self.state = State(scene=story.start)
 
     def scene(self):
-        return self.story.scenes[self.current]
+        return self.story.scenes[self.state.scene]
 
     def show(self, scene):
         self.write("")
@@ -30,7 +33,7 @@ class Game:
         if scene.end or not scene.choices:
             return False
         choice = scene.choices[self.ask(len(scene.choices))]
-        self.current = choice.goto
+        self.state.scene = choice.goto
         return True
 
     def run(self):
