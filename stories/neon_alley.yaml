@@ -101,5 +101,72 @@ scenes:
   street:
     text: |
       The tower is right there, all glass and blue light.
-      I'll come back here later. For now this is where the demo ends.
+      It's almost midnight. A guard sleeps in the lobby with his eyes open.
+    choices:
+      - text: Walk in with Lev's badge
+        goto: elevator
+        requires: lev's badge
+      - text: Go back to the Static
+        goto: bar
+      - text: Go home and forget all this
+        goto: end_home
+
+  elevator:
+    text: |
+      The badge works. The elevator shows floors 1 to 8 and asks:
+      "FLOOR CODE?"
+    choices:
+      - text: Say "floor nine after midnight"
+        goto: floor_nine
+        requires: floor code
+      - text: Press 8 and hope
+        goto: floor_eight
+
+  floor_eight:
+    text: |
+      Floor eight is just offices. Empty chairs, a plant that died long ago.
+      Nothing here. Lev wanted me higher.
+    choices:
+      - text: Back to the elevator
+        goto: elevator
+
+  floor_nine:
+    text: |
+      Floor nine is cold and dark. Server racks, blinking lights.
+      One terminal is still logged in. Someone left in a hurry.
+      On the screen: the door and file log from three nights ago.
+    puzzle:
+      type: log
+      log: |
+        23:02 door=lobby       badge=lev.k     ok
+        23:10 door=floor-9     badge=lev.k     ok
+        23:41 file copy        user=lev.k      file=water_tests_d7.zip
+        23:44 alert raised     by=sec.hale
+        23:51 door=floor-9     badge=sec.hale  ok
+        23:58 door=sublevel-2  badge=sec.hale  ok
+        23:58 door=sublevel-2  badge=lev.k     ok
+      question: Where did they take Lev?
+      answer: [sublevel-2, sublevel 2]
+      hint: Look at the last two lines. Two badges, same door, same minute.
+      tries: 3
+      on_success: sublevel
+      on_fail: caught
+
+  caught:
+    text: |
+      I stare at the log too long. A flashlight hits my face.
+      "Floor nine is closed, sir." Two guards walk me out in the rain.
+      Lev's badge stays with them.
+    end: true
+
+  end_home:
+    text: |
+      I go home. Mira calls twice, I don't pick up.
+      A week later the news says nothing about a missing sysadmin.
+      The news never says anything.
+    end: true
+
+  sublevel:
+    text: |
+      Sublevel two. To be continued.
     end: true
