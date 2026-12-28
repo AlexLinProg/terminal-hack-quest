@@ -51,8 +51,21 @@ class CipherPuzzle(Puzzle):
         return [caesar(self.secret, self.shift)]
 
 
+class LogPuzzle(Puzzle):
+    # shows a piece of a log, the player has to find something in it
+    def __init__(self, raw):
+        super().__init__(raw)
+        self.lines = [line for line in raw["log"].splitlines() if line.strip()]
+        if not self.answers:
+            raise ValueError("log puzzle needs an answer")
+
+    def screen(self):
+        return self.lines
+
+
 KINDS = {
     "cipher": CipherPuzzle,
+    "log": LogPuzzle,
 }
 
 
