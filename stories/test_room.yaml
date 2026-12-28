@@ -51,6 +51,22 @@ scenes:
   logged_in:
     text: |
       Access granted. Someone really should change this password.
+      The last thing on the screen is the auth log.
+    puzzle:
+      type: log
+      log: |
+        02:11:04 login ok      user=admin   host=ws-04
+        02:13:40 login failed  user=root    host=ws-17
+        02:13:41 login failed  user=root    host=ws-17
+        02:13:43 login ok      user=root    host=ws-17
+        02:20:09 logout        user=admin   host=ws-04
+      question: Which host got root access?
+      answer: ws-17
+      on_success: done
+
+  done:
+    text: |
+      ws-17. Now you know where to look next.
     end: true
 
   outside:
