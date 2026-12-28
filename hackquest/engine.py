@@ -65,9 +65,15 @@ class Game:
             self.write("    " + line)
         self.write("")
         self.write(puzzle.question)
+        if puzzle.hint:
+            self.write("(type hint if you are stuck)")
         left = puzzle.tries
         while True:
             answer = self.read("$ ")
+            if answer.strip().lower() == "hint":
+                # a hint does not cost a try
+                self.write(puzzle.hint or "no hints here, sorry")
+                continue
             if puzzle.check(answer):
                 self.write("[ok] access granted")
                 for item in puzzle.gives:

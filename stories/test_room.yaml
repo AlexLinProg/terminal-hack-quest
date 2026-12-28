@@ -44,6 +44,7 @@ scenes:
       secret: coffee break
       shift: 3
       question: What is the password?
+      hint: Move every letter 3 steps back. f becomes c.
       tries: 3
       on_success: logged_in
       on_fail: terminal

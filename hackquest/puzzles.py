@@ -23,6 +23,7 @@ class Puzzle:
         self.on_success = raw["on_success"]
         self.on_fail = raw.get("on_fail")
         self.tries = int(raw.get("tries", 3))
+        self.hint = raw.get("hint")
         self.gives = raw.get("gives", [])
         if isinstance(self.gives, str):
             self.gives = [self.gives]
