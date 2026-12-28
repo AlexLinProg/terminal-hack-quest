@@ -168,5 +168,80 @@ scenes:
 
   sublevel:
     text: |
-      Sublevel two. To be continued.
+      Sublevel two smells like old cables. In a glass room sits Lev,
+      alive, tired, with a cheap drive in his fist. Next to the door stands
+      Hale from security. He doesn't reach for a gun. He just smiles.
+
+      "Detective. Let's talk like adults."
+    choices:
+      - text: Listen to Lev
+        goto: lev
+        if_not: heard_lev
+      - text: Listen to Hale
+        goto: hale
+        if_not: heard_hale
+      - text: Decide
+        goto: decide
+        if: [heard_lev, heard_hale]
+
+  lev:
+    text: |
+      "The water tests," Lev says. "District seven. Halcyon knew for two
+      years. Kids get sick there, and they changed the numbers."
+      He gives me the drive. His hands shake.
+      "If this goes out, I can never come back. Mira too, maybe."
+    choices:
+      - text: Take the drive
+        goto: sublevel
+        gives: drive
+        set: heard_lev
+
+  hale:
+    text: |
+      "Here is how it goes," Hale says. "You give me the drive, Lev walks
+      home tonight. Plus money for you, enough to fix that sign.
+      You go to the press, and Lev has a very bad accident. Your choice."
+    choices:
+      - text: Nod and say nothing
+        goto: sublevel
+        set: heard_hale
+
+  decide:
+    text: |
+      Lev looks at me. Hale looks at the drive. The drive is in my pocket.
+    choices:
+      - text: Give the drive to Hale, take Lev home
+        goto: end_deal
+        requires: drive
+        takes: drive
+      - text: Run, and send the files to the press
+        goto: end_press
+        requires: drive
+      - text: Copy the files first, then make the deal
+        goto: end_copy
+        requires: drive
+        takes: drive
+
+  end_deal:
+    text: |
+      Lev hugs Mira in my office. She cries, I pretend to look at the rain.
+      In district seven nothing changes. I fixed the sign though.
+      Sometimes at night I read it and it says "PRIVATE INVESTIGATOR".
+      It doesn't feel like that anymore.
+    end: true
+
+  end_press:
+    text: |
+      The story is on every screen by morning. Halcyon stocks fall,
+      district seven gets clean water in a month.
+      Lev is not found. Mira still comes to my office sometimes,
+      sits on the same chair and doesn't say anything. Neither do I.
+    end: true
+
+  end_copy:
+    text: |
+      Lev goes home. Hale gets his drive, and I keep a copy in a place
+      nobody will look. Now I can bring Halcyon down any day I want.
+      I haven't done it yet. Every day I tell myself it's for Lev's safety.
+      Every day it sounds a bit less true.
     end: true
