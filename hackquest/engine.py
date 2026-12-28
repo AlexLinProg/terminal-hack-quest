@@ -59,8 +59,39 @@ class Game:
             else:
                 self.write(f"type a number from 1 to {count} (or help)")
 
+    def solve(self, puzzle):
+        self.write("")
+        for line in puzzle.screen():
+            self.write("    " + line)
+        self.write("")
+        self.write(puzzle.question)
+        left = puzzle.tries
+        while True:
+            answer = self.read("$ ")
+            if puzzle.check(answer):
+                self.write("[ok] access granted")
+                for item in puzzle.gives:
+                    self.state.give(item)
+                    self.write(f"[+] {item}")
+                return puzzle.on_success
+            left -= 1
+            if left > 0:
+                self.write(f"[x] wrong, tries left: {left}")
+            elif puzzle.on_fail:
+                self.write("[x] wrong. no tries left")
+                return puzzle.on_fail
+            else:
+                # no fail scene, so the player just keeps trying
+                self.write("[x] wrong")
+                left = puzzle.tries
+
     def step(self):
         scene = self.scene()
+        if scene.puzzle:
+            self.write("")
+            self.write(scene.text)
+            self.state.scene = self.solve(scene.puzzle)
+            return True
         choices = self.choices(scene)
         self.show(scene, choices)
         if scene.end or not choices:

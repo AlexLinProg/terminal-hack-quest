@@ -20,6 +20,12 @@ def normalize(answer):
 class Puzzle:
     def __init__(self, raw):
         self.question = raw.get("question", "Your answer?")
+        self.on_success = raw["on_success"]
+        self.on_fail = raw.get("on_fail")
+        self.tries = int(raw.get("tries", 3))
+        self.gives = raw.get("gives", [])
+        if isinstance(self.gives, str):
+            self.gives = [self.gives]
         answers = raw.get("answer", [])
         if isinstance(answers, str):
             answers = [answers]
@@ -43,3 +49,15 @@ class CipherPuzzle(Puzzle):
 
     def screen(self):
         return [caesar(self.secret, self.shift)]
+
+
+KINDS = {
+    "cipher": CipherPuzzle,
+}
+
+
+def make_puzzle(raw):
+    kind = raw.get("type")
+    if kind not in KINDS:
+        raise ValueError(f"unknown puzzle type: {kind}")
+    return KINDS[kind](raw)

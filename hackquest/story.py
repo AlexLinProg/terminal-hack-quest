@@ -2,6 +2,8 @@ from dataclasses import dataclass, field
 
 import yaml
 
+from .puzzles import make_puzzle
+
 
 class StoryError(Exception):
     pass
@@ -34,6 +36,7 @@ class Scene:
     text: str
     choices: list[Choice] = field(default_factory=list)
     end: bool = False
+    puzzle: object = None
 
 
 @dataclass
@@ -63,6 +66,7 @@ def parse_scene(scene_id, raw):
         text=raw.get("text", "").strip(),
         choices=choices,
         end=bool(raw.get("end", False)),
+        puzzle=make_puzzle(raw["puzzle"]) if raw.get("puzzle") else None,
     )
 
 
