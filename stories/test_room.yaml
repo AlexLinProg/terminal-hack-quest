@@ -30,10 +30,23 @@ scenes:
       The screen says: "LOGIN:".
     choices:
       - text: Type the password from the note
-        goto: logged_in
+        goto: note_cipher
         requires: sticky note
       - text: Step back
         goto: room
+
+  note_cipher:
+    text: |
+      The note is not that simple. Letters are shifted, looks like caesar.
+      Someone wrote "+3" in the corner.
+    puzzle:
+      type: cipher
+      secret: coffee break
+      shift: 3
+      question: What is the password?
+      tries: 3
+      on_success: logged_in
+      on_fail: terminal
 
   logged_in:
     text: |
