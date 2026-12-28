@@ -1,0 +1,105 @@
+title: Neon Alley
+start: office
+
+scenes:
+  office:
+    text: |
+      Rain again. It hits the window like it wants to come in.
+      My office is one room above a noodle shop. The sign outside says
+      "PRIVATE INVESTIGATOR", but the "P" is broken for a year now.
+
+      The door opens. A woman in a wet coat. She looks like she has not
+      slept for days.
+    choices:
+      - text: Ask her to sit down
+        goto: mira
+      - text: Say you are closed
+        goto: closed
+
+  closed:
+    text: |
+      "We're closed," I say. She doesn't move.
+      "Please. My brother is missing. The police laughed at me."
+    choices:
+      - text: Ok. Ask her to sit down
+        goto: mira
+
+  mira:
+    text: |
+      Her name is Mira. Her brother Lev is a sysadmin at Halcyon,
+      the big tower in the center. Three days ago he didn't come home.
+
+      She puts two things on my desk: a photo and a plastic badge.
+      "He forgot it at my place. Maybe it helps."
+    choices:
+      - text: Take the badge and the case
+        goto: office_after
+        gives: lev's badge
+        set: took_case
+
+  office_after:
+    text: |
+      Mira is gone. The coffee is cold. Where do I start?
+      Lev was a regular at the Static, a bar two streets down.
+    choices:
+      - text: Go to the Static
+        goto: bar
+      - text: Go straight to the Halcyon tower
+        goto: street
+
+  bar:
+    text: |
+      The Static. Old screens on the walls, all showing noise.
+      Ono, the bartender, cleans the same glass he cleaned last time I was here.
+    choices:
+      - text: Ask Ono about Lev
+        goto: ono
+        if_not: talked_ono
+      - text: Look at the napkin from Lev
+        goto: napkin
+        requires: napkin
+        if_not: napkin_read
+      - text: Leave
+        goto: street
+
+  ono:
+    text: |
+      "Lev? Quiet guy. Paid in cash." Ono looks around and lowers his voice.
+      "Last time he left this. Said if someone asks, give it to them. Only
+      if they look worried. You look worried."
+      It's a napkin with strange letters on it.
+    choices:
+      - text: Take the napkin
+        goto: bar
+        gives: napkin
+        set: talked_ono
+
+  napkin:
+    text: |
+      Lev's handwriting. The letters make no sense.
+      At the bottom there is a small "-5". Sysadmins and their jokes.
+    puzzle:
+      type: cipher
+      secret: floor nine after midnight
+      shift: 5
+      question: What does the napkin say?
+      hint: Every letter is moved 5 steps forward. Move them back. k becomes f.
+      tries: 3
+      gives: floor code
+      on_success: napkin_ok
+      on_fail: bar
+
+  napkin_ok:
+    text: |
+      Floor nine, after midnight. Halcyon has no public floor nine
+      in the elevator. Interesting.
+    choices:
+      - text: Back to the bar
+        goto: bar
+        set: napkin_read
+
+  street:
+    text: |
+      The tower is right there, all glass and blue light.
+      I'll come back here later. For now this is where the demo ends.
+    end: true
