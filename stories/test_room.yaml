@@ -6,19 +6,39 @@ scenes:
   room:
     text: |
       You are in a small server room. Fans are loud.
-      There is a door and an old terminal.
+      There is a door, a desk and an old terminal.
     choices:
       - text: Look at the terminal
         goto: terminal
+      - text: Check the desk
+        goto: desk
+        if_not: desk_checked
       - text: Leave through the door
         goto: outside
 
+  desk:
+    text: |
+      Under a coffee cup there is a sticky note with a password.
+    choices:
+      - text: Take the note
+        goto: room
+        gives: sticky note
+        set: desk_checked
+
   terminal:
     text: |
-      The screen says: "LOGIN:". You don't know the password yet.
+      The screen says: "LOGIN:".
     choices:
+      - text: Type the password from the note
+        goto: logged_in
+        requires: sticky note
       - text: Step back
         goto: room
+
+  logged_in:
+    text: |
+      Access granted. Someone really should change this password.
+    end: true
 
   outside:
     text: |
