@@ -41,12 +41,23 @@ class Game:
         for i, choice in enumerate(choices, 1):
             self.write(f"  {i}. {choice.text}")
 
+    def inventory(self):
+        if not self.state.items:
+            self.write("your pockets are empty")
+        else:
+            self.write("you have: " + ", ".join(self.state.items))
+
     def ask(self, count):
         while True:
-            answer = self.read("> ").strip()
+            answer = self.read("> ").strip().lower()
             if answer.isdigit() and 1 <= int(answer) <= count:
                 return int(answer) - 1
-            self.write(f"type a number from 1 to {count}")
+            if answer in ("inv", "i"):
+                self.inventory()
+            elif answer in ("help", "?"):
+                self.write("number - pick a choice, inv - inventory, ctrl+c - quit")
+            else:
+                self.write(f"type a number from 1 to {count} (or help)")
 
     def step(self):
         scene = self.scene()
