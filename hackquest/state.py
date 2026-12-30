@@ -17,3 +17,10 @@ class State:
     def take(self, item):
         if item in self.items:
             self.items.remove(item)
+
+    def to_dict(self):
+        return {"scene": self.scene, "items": list(self.items), "flags": sorted(self.flags)}
+
+    @classmethod
+    def from_dict(cls, data):
+        return cls(scene=data["scene"], items=list(data.get("items", [])), flags=set(data.get("flags", [])))
