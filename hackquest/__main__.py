@@ -1,4 +1,5 @@
 import sys
+from pathlib import Path
 
 from .engine import Game
 from .story import StoryError, load_story
@@ -14,7 +15,8 @@ def main():
         print(f"can't load story: {e}")
         return 1
     try:
-        Game(story).run()
+        save_path = Path("saves") / (Path(sys.argv[1]).stem + ".json")
+        Game(story, save_path=save_path).run()
     except (KeyboardInterrupt, EOFError):
         print("\nbye")
     return 0

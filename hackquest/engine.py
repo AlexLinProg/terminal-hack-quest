@@ -1,11 +1,15 @@
+import json
+from pathlib import Path
+
 from .state import State
 
 
 class Game:
-    def __init__(self, story, read=input, write=print):
+    def __init__(self, story, read=input, write=print, save_path=None):
         self.story = story
         self.read = read
         self.write = write
+        self.save_path = Path(save_path) if save_path else None
         self.state = State(scene=story.start)
 
     def scene(self):
@@ -47,6 +51,31 @@ class Game:
         else:
             self.write("you have: " + ", ".join(self.state.items))
 
+    def save(self):
+        if not self.save_path:
+            self.write("saving is off")
+            return
+        self.save_path.parent.mkdir(parents=True, exist_ok=True)
+        self.save_path.write_text(json.dumps(self.state.to_dict(), indent=2), encoding="utf-8")
+        self.write(f"saved to {self.save_path}")
+
+    def load(self):
+        if not self.save_path or not self.save_path.exists():
+            self.write("no save yet")
+            return False
+        try:
+            state = State.from_dict(json.loads(self.save_path.read_text(encoding="utf-8")))
+        except (ValueError, KeyError):
+            self.write("save file is broken")
+            return False
+        if state.scene not in self.story.scenes:
+            # the story changed after saving
+            self.write("this save doesn't fit the story")
+            return False
+        self.state = state
+        self.write("loaded")
+        return True
+
     def ask(self, count):
         while True:
             answer = self.read("> ").strip().lower()
@@ -54,8 +83,13 @@ class Game:
                 return int(answer) - 1
             if answer in ("inv", "i"):
                 self.inventory()
+            elif answer == "save":
+                self.save()
+            elif answer == "load":
+                if self.load():
+                    return None
             elif answer in ("help", "?"):
-                self.write("number - pick a choice, inv - inventory, ctrl+c - quit")
+                self.write("number - pick a choice, inv - inventory, save / load, ctrl+c - quit")
             else:
                 self.write(f"type a number from 1 to {count} (or help)")
 
@@ -102,7 +136,9 @@ class Game:
         self.show(scene, choices)
         if scene.end or not choices:
             return False
-        self.apply(choices[self.ask(len(choices))])
+        picked = self.ask(len(choices))
+        if picked is not None:
+            self.apply(choices[picked])
         return True
 
     def run(self):
