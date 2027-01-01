@@ -78,3 +78,28 @@ def test_neon_alley_caught_on_floor_nine():
     game, out = play(load_story(NEON), answers)
     assert game.state.scene == "caught"
     assert "no tries left" in out
+
+
+def test_save_and_load(tmp_path):
+    save = tmp_path / "neon.json"
+    story = load_story(NEON)
+    answers = iter(["1", "1", "save", "1", "load", "inv", "2"])
+    out = []
+    game = Game(story, read=lambda p: next(answers), write=out.append, save_path=save)
+    with pytest.raises(StopIteration):
+        game.run()
+    text = "\n".join(out)
+    assert "saved to" in text and "loaded" in text
+    # after load we are back in office_after with the badge, then went to the street
+    assert game.state.scene == "street"
+    assert game.state.items == ["lev's badge"]
+
+
+def test_load_without_save(tmp_path):
+    answers = iter(["load", "2", "1", "1", "2", "3"])
+    out = []
+    game = Game(load_story(NEON), read=lambda p: next(answers), write=out.append,
+                save_path=tmp_path / "none.json")
+    game.run()
+    assert "no save yet" in out
+    assert game.state.scene == "end_home"
